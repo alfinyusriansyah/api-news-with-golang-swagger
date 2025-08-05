@@ -12,7 +12,7 @@ const docTemplate = `{
         "contact": {},
         "license": {
             "name": "MIT",
-            "url": "https://github.com/indrayyana/go-fiber-boilerplate/blob/main/LICENSE"
+            "url": "https://git.bodha.co.id/bodha/backend/bodha-ai/news_data_api#"
         },
         "version": "{{.Version}}"
     },
@@ -1656,7 +1656,7 @@ var SwaggerInfo = &swag.Spec{
 	Host:             "localhost:3000",
 	BasePath:         "/v1",
 	Schemes:          []string{},
-	Title:            "go-fiber-boilerplate API documentation",
+	Title:            "API documentation",
 	Description:      "",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
