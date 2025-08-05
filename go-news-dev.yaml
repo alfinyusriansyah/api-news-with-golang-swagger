@@ -1,20 +1,3 @@
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: backend-dev
-
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: go-news-dev-config
-  namespace: backend-dev
-data:
-  APP_HOST: 0.0.0.0
-  APP_PORT: "3000"
-  # Tambahkan variabel .env lainnya jika perlu
-
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -34,12 +17,9 @@ spec:
     spec:
       containers:
         - name: go-news-dev
-          image: your-docker-registry/go-news-dev:latest  # <--- ganti dengan image kamu
+          image: 10.1.111.130:5000/go-news-data:dev
           ports:
             - containerPort: 3000
-          envFrom:
-            - configMapRef:
-                name: go-news-dev-config
           resources:
             limits:
               memory: "128Mi"
