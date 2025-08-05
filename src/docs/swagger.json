@@ -365,6 +365,127 @@
                 }
             }
         },
+        "/news": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "News"
+                ],
+                "summary": "Get paginated news",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Items per page",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Media IDs (comma-separated)",
+                        "name": "media_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Category",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sentiment",
+                        "name": "sentiment",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start date (YYYY-MM-DD)",
+                        "name": "date_from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End date (YYYY-MM-DD)",
+                        "name": "date_to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search by title, summary, or category",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Export to Excel (true/false)",
+                        "name": "export",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/example.PaginatedNewsWithMediaResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/response.Common"
+                        }
+                    }
+                }
+            }
+        },
+        "/news/{id}": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "News"
+                ],
+                "summary": "Get news by ID",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "News ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/example.NewsWithMediaResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/response.Common"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/response.Common"
+                        }
+                    }
+                }
+            }
+        },
         "/users": {
             "get": {
                 "security": [
@@ -1023,6 +1144,23 @@
                 }
             }
         },
+        "example.NewsWithMediaResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer"
+                },
+                "data": {
+                    "$ref": "#/definitions/model.NewsWithMedia"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
         "example.NotFound": {
             "type": "object",
             "properties": {
@@ -1037,6 +1175,38 @@
                 "status": {
                     "type": "string",
                     "example": "error"
+                }
+            }
+        },
+        "example.PaginatedNewsWithMediaResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer"
+                },
+                "limit": {
+                    "type": "integer"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "results": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.NewsWithMedia"
+                    }
+                },
+                "status": {
+                    "type": "string"
+                },
+                "total_pages": {
+                    "type": "integer"
+                },
+                "total_results": {
+                    "type": "integer"
                 }
             }
         },
@@ -1222,6 +1392,116 @@
                 "status": {
                     "type": "string",
                     "example": "success"
+                }
+            }
+        },
+        "model.MediaList": {
+            "type": "object",
+            "properties": {
+                "circulation_update_2025": {
+                    "type": "number"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "impression": {
+                    "type": "number"
+                },
+                "market": {
+                    "type": "string"
+                },
+                "media_tier_based_on_formula_2025": {
+                    "type": "string"
+                },
+                "media_type": {
+                    "type": "string"
+                },
+                "revised_media_list": {
+                    "type": "string"
+                },
+                "tier_media_based_on_relevance_2025": {
+                    "type": "string"
+                }
+            }
+        },
+        "model.NewsWithMedia": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "content": {
+                    "type": "string"
+                },
+                "content_english": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "image_url": {
+                    "type": "string"
+                },
+                "journalist": {
+                    "type": "string"
+                },
+                "main_url": {
+                    "type": "string"
+                },
+                "media": {
+                    "description": "di-preload dari media_id",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/model.MediaList"
+                        }
+                    ]
+                },
+                "media_id": {
+                    "type": "integer"
+                },
+                "published_at": {
+                    "type": "string"
+                },
+                "scraped_at": {
+                    "type": "string"
+                },
+                "sentiment": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "string"
+                },
+                "spoke_person": {
+                    "type": "string"
+                },
+                "summary": {
+                    "type": "string"
+                },
+                "summary_english": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "title_english": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.Common": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
                 }
             }
         },

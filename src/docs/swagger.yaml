@@ -268,6 +268,17 @@ definitions:
         example: success
         type: string
     type: object
+  example.NewsWithMediaResponse:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/model.NewsWithMedia'
+      message:
+        type: string
+      status:
+        type: string
+    type: object
   example.NotFound:
     properties:
       code:
@@ -279,6 +290,27 @@ definitions:
       status:
         example: error
         type: string
+    type: object
+  example.PaginatedNewsWithMediaResponse:
+    properties:
+      code:
+        type: integer
+      limit:
+        type: integer
+      message:
+        type: string
+      page:
+        type: integer
+      results:
+        items:
+          $ref: '#/definitions/model.NewsWithMedia'
+        type: array
+      status:
+        type: string
+      total_pages:
+        type: integer
+      total_results:
+        type: integer
     type: object
   example.RefreshToken:
     properties:
@@ -407,6 +439,77 @@ definitions:
         type: string
       status:
         example: success
+        type: string
+    type: object
+  model.MediaList:
+    properties:
+      circulation_update_2025:
+        type: number
+      id:
+        type: integer
+      impression:
+        type: number
+      market:
+        type: string
+      media_tier_based_on_formula_2025:
+        type: string
+      media_type:
+        type: string
+      revised_media_list:
+        type: string
+      tier_media_based_on_relevance_2025:
+        type: string
+    type: object
+  model.NewsWithMedia:
+    properties:
+      category:
+        type: string
+      content:
+        type: string
+      content_english:
+        type: string
+      id:
+        type: integer
+      image_url:
+        type: string
+      journalist:
+        type: string
+      main_url:
+        type: string
+      media:
+        allOf:
+        - $ref: '#/definitions/model.MediaList'
+        description: di-preload dari media_id
+      media_id:
+        type: integer
+      published_at:
+        type: string
+      scraped_at:
+        type: string
+      sentiment:
+        type: string
+      source:
+        type: string
+      spoke_person:
+        type: string
+      summary:
+        type: string
+      summary_english:
+        type: string
+      title:
+        type: string
+      title_english:
+        type: string
+      url:
+        type: string
+    type: object
+  response.Common:
+    properties:
+      code:
+        type: integer
+      message:
+        type: string
+      status:
         type: string
     type: object
   validation.CreateUser:
@@ -742,6 +845,85 @@ paths:
       summary: Health Check
       tags:
       - Health
+  /news:
+    get:
+      parameters:
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: limit
+        type: integer
+      - description: Media IDs (comma-separated)
+        in: query
+        name: media_id
+        type: integer
+      - description: Category
+        in: query
+        name: category
+        type: string
+      - description: Sentiment
+        in: query
+        name: sentiment
+        type: string
+      - description: Start date (YYYY-MM-DD)
+        in: query
+        name: date_from
+        type: string
+      - description: End date (YYYY-MM-DD)
+        in: query
+        name: date_to
+        type: string
+      - description: Search by title, summary, or category
+        in: query
+        name: search
+        type: string
+      - description: Export to Excel (true/false)
+        in: query
+        name: export
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/example.PaginatedNewsWithMediaResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Common'
+      summary: Get paginated news
+      tags:
+      - News
+  /news/{id}:
+    get:
+      parameters:
+      - description: News ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/example.NewsWithMediaResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Common'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Common'
+      summary: Get news by ID
+      tags:
+      - News
   /users:
     get:
       description: Only admins can retrieve all users.

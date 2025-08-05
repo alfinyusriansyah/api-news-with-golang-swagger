@@ -23,6 +23,7 @@ func Routes(app *fiber.App, db *gorm.DB) {
 	HealthCheckRoutes(v1, healthCheckService)
 	AuthRoutes(v1, authService, userService, tokenService, emailService)
 	UserRoutes(v1, userService, tokenService)
+	NewsRoutes(v1, service.NewNewsService(db))
 	// TODO: add another routes here...
 
 	if !config.IsProd {
