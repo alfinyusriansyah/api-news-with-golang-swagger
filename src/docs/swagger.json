@@ -9,7 +9,7 @@
         },
         "version": "1.0.0"
     },
-    "host": "localhost:3000",
+    "host": "10.1.111.141:32101",
     "basePath": "/v1",
     "paths": {
         "/auth/forgot-password": {

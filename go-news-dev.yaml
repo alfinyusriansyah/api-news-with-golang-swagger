@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: backend-dev
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: go-news-dev-config
+  namespace: backend-dev
+data:
+  APP_HOST: 0.0.0.0
+  APP_PORT: "3000"
+  # Tambahkan variabel .env lainnya jika perlu
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-news-dev
+  namespace: backend-dev
+  labels:
+    app: go-news-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: go-news-dev
+  template:
+    metadata:
+      labels:
+        app: go-news-dev
+    spec:
+      containers:
+        - name: go-news-dev
+          image: your-docker-registry/go-news-dev:latest  # <--- ganti dengan image kamu
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: go-news-dev-config
+          resources:
+            limits:
+              memory: "128Mi"
+              cpu: "500m"
+            requests:
+              memory: "64Mi"
+              cpu: "250m"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-news-dev-service
+  namespace: backend-dev
+spec:
+  type: NodePort
+  selector:
+    app: go-news-dev
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000
+      nodePort: 32101  # <-- Akses via http://<node-ip>:32000
