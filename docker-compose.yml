@@ -33,9 +33,6 @@ services:
     image: go-app
     ports:
       - ${APP_PORT}:3000
-    depends_on:
-      postgresdb:
-        condition: service_healthy
     volumes:
       - .:/usr/src/go-app
     restart: on-failure
