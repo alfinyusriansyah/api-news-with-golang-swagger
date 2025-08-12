@@ -20,6 +20,6 @@ type User struct {
 }
 
 func (user *User) BeforeCreate(_ *gorm.DB) error {
-	user.ID = uuid.New() // Generate UUID before create
+	user.ID = uuid.New()
 	return nil
 }

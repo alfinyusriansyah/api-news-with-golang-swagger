@@ -6,10 +6,11 @@ import (
 	"app/src/service"
 	"app/src/utils" // ✅ gunakan utils.SplitComma
 	"app/src/validation"
-	"github.com/gofiber/fiber/v2"
-	"github.com/xuri/excelize/v2"
 	"math"
 	"strconv"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/xuri/excelize/v2"
 )
 
 type NewsController struct {

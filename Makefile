@@ -15,6 +15,8 @@ swagger:
 	@cd src && swag init
 migration-%:
 	@migrate create -ext sql -dir src/database/migrations create-table-$(subst :,_,$*)
+migrate-version:
+	@migrate -database "postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable" -path src/database/migrations version
 migrate-up:
 	@migrate -database "postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable" -path src/database/migrations up
 migrate-down:
@@ -32,3 +34,6 @@ docker-down:
 	@docker-compose down --rmi all --volumes --remove-orphans
 docker-cache:
 	@docker builder prune -f
+
+
+

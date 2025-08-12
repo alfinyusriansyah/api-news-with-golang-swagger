@@ -503,10 +503,61 @@ definitions:
       url:
         type: string
     type: object
+  model.UserSearchQuery:
+    properties:
+      categories:
+        type: string
+      created_at:
+        type: string
+      deleted_at:
+        type: string
+      id:
+        type: string
+      keyword:
+        type: string
+      languages:
+        type: string
+      media_ids:
+        items:
+          type: integer
+        type: array
+      name:
+        type: string
+      publish_locations:
+        type: string
+      type_attributes:
+        type: string
+      user_id:
+        type: string
+    type: object
   response.Common:
     properties:
       code:
         type: integer
+      message:
+        type: string
+      status:
+        type: string
+    type: object
+  response.SuccessWithData-array_model_UserSearchQuery:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/model.UserSearchQuery'
+        type: array
+      message:
+        type: string
+      status:
+        type: string
+    type: object
+  response.SuccessWithData-model_UserSearchQuery:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/model.UserSearchQuery'
       message:
         type: string
       status:
@@ -608,7 +659,7 @@ definitions:
         minLength: 8
         type: string
     type: object
-host: 10.1.111.141:32101
+host: localhost:3000
 info:
   contact: {}
   license:
@@ -924,6 +975,96 @@ paths:
       summary: Get news by ID
       tags:
       - News
+  /user-search-queries:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessWithData-array_model_UserSearchQuery'
+      summary: Get all user search queries
+      tags:
+      - UserSearchQueries
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: User Search Query
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/model.UserSearchQuery'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.Common'
+      summary: Create a new user search query
+      tags:
+      - UserSearchQueries
+  /user-search-queries/{id}:
+    delete:
+      parameters:
+      - description: Query ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Common'
+      summary: Delete a user search query
+      tags:
+      - UserSearchQueries
+    get:
+      parameters:
+      - description: Query ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessWithData-model_UserSearchQuery'
+      summary: Get user search query by ID
+      tags:
+      - UserSearchQueries
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Query ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: User Search Query
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/model.UserSearchQuery'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Common'
+      summary: Update a user search query
+      tags:
+      - UserSearchQueries
   /users:
     get:
       description: Only admins can retrieve all users.

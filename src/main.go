@@ -23,7 +23,7 @@ import (
 // @version 1.0.0
 // @license.name MIT
 // @license.url https://git.bodha.co.id/bodha/backend/bodha-ai/news_data_api#
-// @host 10.1.111.141:32101
+// @host localhost:3000
 // @BasePath /v1
 // @securityDefinitions.apikey BearerAuth
 // @in header
@@ -68,6 +68,10 @@ func setupDatabase() *gorm.DB {
 
 func setupRoutes(app *fiber.App, db *gorm.DB) {
 	router.Routes(app, db)
+	// Debug list semua route yang sudah terdaftar
+	for _, r := range app.GetRoutes() {
+		fmt.Printf("[ROUTE] %s %s\n", r.Method, r.Path)
+	}
 	app.Use(utils.NotFoundHandler)
 }
 
