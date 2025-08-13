@@ -5,6 +5,7 @@ import (
 	"app/src/response"
 	"app/src/service"
 	"app/src/validation"
+	"math"
 	"strconv"
 
 	"github.com/gofiber/fiber/v2"
@@ -81,6 +82,7 @@ func (ctl *UserSearchQueriesController) Create(c *fiber.Ctx) error {
 	if err := c.BodyParser(&body); err != nil {
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid request body")
 	}
+
 	query, err := ctl.Service.Create(c, &body)
 	if err != nil {
 		return err
@@ -90,6 +92,41 @@ func (ctl *UserSearchQueriesController) Create(c *fiber.Ctx) error {
 		Status:  "success",
 		Message: "Data created successfully",
 		Data:    *query,
+	})
+}
+
+// Preview godoc
+// @Summary Preview news data based on search query (without saving)
+// @Tags UserSearchQueries
+// @Accept json
+// @Produce json
+// @Param data body validation.CreateUserSearchQueryRequest true "Search query parameters" example({"media_ids":[1,2,3]})
+// @Success 200 {object} response.Common
+// @Router /user-search-queries/preview [post]
+func (ctl *UserSearchQueriesController) Preview(c *fiber.Ctx) error {
+	var body validation.CreateUserSearchQueryRequest
+	if err := c.BodyParser(&body); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, "Invalid request body")
+	}
+
+	news, total, page, limit, err := ctl.Service.Preview(c, &body)
+	if err != nil {
+		return err
+	}
+
+	if len(news) == 0 {
+		return fiber.NewError(fiber.StatusNotFound, "No news found")
+	}
+
+	return c.Status(fiber.StatusOK).JSON(response.SuccessWithPaginate[model.NewsWithMedia]{
+		Code:         fiber.StatusOK,
+		Status:       "success",
+		Message:      "Preview news successfully",
+		Results:      news,
+		Page:         page,
+		Limit:        limit,
+		TotalPages:   int64(math.Ceil(float64(total) / float64(limit))),
+		TotalResults: total,
 	})
 }
 

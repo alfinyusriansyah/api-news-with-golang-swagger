@@ -18,6 +18,7 @@ type UserSearchQueriesService interface {
 	Create(c *fiber.Ctx, req *validation.CreateUserSearchQueryRequest) (*model.UserSearchQuery, error)
 	Update(c *fiber.Ctx, id int, data *model.UserSearchQuery) error
 	Delete(c *fiber.Ctx, id int) error
+	Preview(c *fiber.Ctx, req *validation.CreateUserSearchQueryRequest) ([]model.NewsWithMedia, int64, int, int, error)
 }
 
 type userSearchQueriesService struct {
@@ -56,6 +57,40 @@ func (s *userSearchQueriesService) GetAll(c *fiber.Ctx, q *validation.QueryNews)
 	return queries, nil
 }
 
+func (s *userSearchQueriesService) Preview(c *fiber.Ctx, req *validation.CreateUserSearchQueryRequest) ([]model.NewsWithMedia, int64, int, int, error) {
+	var news []model.NewsWithMedia
+	var total int64
+
+	// Hardcode pagination
+	page := 1
+	limit := 10
+
+	// Validasi body request
+	if err := s.Validate.Struct(req); err != nil {
+		return nil, 0, 0, 0, fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+
+	db := s.DB.Model(&model.TemporaryNewsData{}).Preload("Media")
+
+	// Filter berdasarkan Media IDs (array)
+	if len(req.MediaIDs) > 0 {
+		db = db.Where("media_id IN ?", req.MediaIDs)
+	}
+
+	// Hitung total
+	if err := db.Count(&total).Error; err != nil {
+		return nil, 0, 0, 0, fiber.NewError(fiber.StatusInternalServerError, "Failed to count news data")
+	}
+
+	// Pagination hardcode
+	offset := (page - 1) * limit
+	if err := db.Order("published_at DESC").Limit(limit).Offset(offset).Find(&news).Error; err != nil {
+		return nil, 0, 0, 0, fiber.NewError(fiber.StatusInternalServerError, "Failed to fetch news data")
+	}
+
+	return news, total, page, limit, nil
+}
+
 func (s *userSearchQueriesService) GetByID(c *fiber.Ctx, id int) (*model.UserSearchQuery, error) {
 	var query model.UserSearchQuery
 	if err := s.DB.First(&query, id).Error; err != nil {
@@ -75,6 +110,19 @@ func (s *userSearchQueriesService) Create(c *fiber.Ctx, req *validation.CreateUs
 	userID, err := uuid.Parse(req.UserID)
 	if err != nil {
 		return nil, fiber.NewError(fiber.StatusBadRequest, "Invalid user_id format")
+	}
+
+	if userID == uuid.Nil {
+		return nil, fiber.NewError(fiber.StatusBadRequest, "User ID cannot be empty")
+	}
+
+	// not found user
+	var user model.User
+	if err := s.DB.First(&user, "id = ?", userID).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fiber.NewError(fiber.StatusNotFound, "User not found")
+		}
+		return nil, fiber.NewError(fiber.StatusInternalServerError, "Failed to fetch user")
 	}
 
 	query := &model.UserSearchQuery{

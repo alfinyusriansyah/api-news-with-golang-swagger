@@ -536,6 +536,39 @@
                 }
             }
         },
+        "/user-search-queries/preview": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "UserSearchQueries"
+                ],
+                "summary": "Preview news data based on search query (without saving)",
+                "parameters": [
+                    {
+                        "description": "Search query parameters",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/validation.CreateUserSearchQueryRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.Common"
+                        }
+                    }
+                }
+            }
+        },
         "/user-search-queries/{id}": {
             "get": {
                 "produces": [
@@ -1755,6 +1788,55 @@
                         "admin"
                     ],
                     "example": "user"
+                }
+            }
+        },
+        "validation.CreateUserSearchQueryRequest": {
+            "type": "object",
+            "required": [
+                "keyword",
+                "name",
+                "user_id"
+            ],
+            "properties": {
+                "categories": {
+                    "type": "string",
+                    "example": "hiburan"
+                },
+                "keyword": {
+                    "type": "string",
+                    "example": "berita"
+                },
+                "languages": {
+                    "type": "string",
+                    "example": "indonesia"
+                },
+                "media_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    },
+                    "example": [
+                        1,
+                        2,
+                        3
+                    ]
+                },
+                "name": {
+                    "type": "string",
+                    "example": "search name"
+                },
+                "publish_locations": {
+                    "type": "string",
+                    "example": "jakarta"
+                },
+                "type_attributes": {
+                    "type": "string",
+                    "example": "{\"key\":\"value\"}"
+                },
+                "user_id": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
                 }
             }
         },

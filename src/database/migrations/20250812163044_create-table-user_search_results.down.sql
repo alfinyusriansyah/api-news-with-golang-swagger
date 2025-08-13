@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS user-search-user_search_results_1;

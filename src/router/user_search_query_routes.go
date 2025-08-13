@@ -13,10 +13,11 @@ func UserSearchQueriesRoutes(v1 fiber.Router, s service.UserSearchQueriesService
 	ctrl := controller.NewUserSearchQueriesController(s)
 
 	r := v1.Group("/user-search-queries")
-	r.Get("/", ctrl.GetAll) // match "/v1/user-search-queries"
+	r.Get("/", ctrl.GetAll)
 	r.Get("", ctrl.GetAll)
 	r.Get("/:id", ctrl.GetByID)
 	r.Post("/", ctrl.Create)
 	r.Put("/:id", ctrl.Update)
 	r.Delete("/:id", ctrl.Delete)
+	r.Post("/preview", ctrl.Preview)
 }
