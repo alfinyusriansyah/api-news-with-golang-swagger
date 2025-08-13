@@ -4,6 +4,7 @@ import (
 	"app/src/config"
 	"app/src/service"
 	"app/src/utils"
+	"fmt"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
@@ -13,7 +14,8 @@ func Auth(userService service.UserService, requiredRights ...string) fiber.Handl
 	return func(c *fiber.Ctx) error {
 		authHeader := c.Get("Authorization")
 		token := strings.TrimSpace(strings.TrimPrefix(authHeader, "Bearer "))
-
+		fmt.Println("Authorization header:", authHeader)
+		fmt.Println("Parsed token:", token)
 		if token == "" {
 			return fiber.NewError(fiber.StatusUnauthorized, "Please authenticate")
 		}

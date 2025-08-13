@@ -1705,9 +1705,6 @@ const docTemplate = `{
                 },
                 "type_attributes": {
                     "type": "string"
-                },
-                "user_id": {
-                    "type": "string"
                 }
             }
         },
@@ -1802,8 +1799,7 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "keyword",
-                "name",
-                "user_id"
+                "name"
             ],
             "properties": {
                 "categories": {
@@ -1840,10 +1836,6 @@ const docTemplate = `{
                 "type_attributes": {
                     "type": "string",
                     "example": "{\"key\":\"value\"}"
-                },
-                "user_id": {
-                    "type": "string",
-                    "example": "550e8400-e29b-41d4-a716-446655440000"
                 }
             }
         },

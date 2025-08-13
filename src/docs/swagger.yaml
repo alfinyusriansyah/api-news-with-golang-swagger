@@ -527,8 +527,6 @@ definitions:
         type: string
       type_attributes:
         type: string
-      user_id:
-        type: string
     type: object
   response.Common:
     properties:
@@ -619,13 +617,9 @@ definitions:
       type_attributes:
         example: '{"key":"value"}'
         type: string
-      user_id:
-        example: 550e8400-e29b-41d4-a716-446655440000
-        type: string
     required:
     - keyword
     - name
-    - user_id
     type: object
   validation.ForgotPassword:
     properties:

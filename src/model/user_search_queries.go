@@ -41,7 +41,7 @@ type UserSearchQuery struct {
 	MediaIDs        IntArray   `gorm:"column:media_ids;type:text" json:"media_ids"`
 	CreatedAt       time.Time  `gorm:"column:created_at" json:"created_at"`
 	DeletedAt       *time.Time `gorm:"column:deleted_at" json:"deleted_at"`
-	UserID          uuid.UUID  `gorm:"column:user_id" json:"user_id"`
+	UserID          uuid.UUID  `gorm:"column:user_id" json:"user_id" swaggerignore:"true"`
 	TypeAttributes  string     `gorm:"column:type_attributes" json:"type_attributes"`
 }
 

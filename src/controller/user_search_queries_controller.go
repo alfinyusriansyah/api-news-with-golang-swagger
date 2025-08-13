@@ -82,6 +82,12 @@ func (ctl *UserSearchQueriesController) Create(c *fiber.Ctx) error {
 	if err := c.BodyParser(&body); err != nil {
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid request body")
 	}
+	// Ambil user_id dari token
+	u, ok := c.Locals("user").(*model.User)
+	if !ok || u == nil {
+		return fiber.NewError(fiber.StatusUnauthorized, "User not found in token")
+	}
+	body.UserID = u.ID.String()
 
 	query, err := ctl.Service.Create(c, &body)
 	if err != nil {
@@ -110,6 +116,11 @@ func (ctl *UserSearchQueriesController) Preview(c *fiber.Ctx) error {
 	}
 
 	news, total, page, limit, err := ctl.Service.Preview(c, &body)
+	u, ok := c.Locals("user").(*model.User)
+	if !ok || u == nil {
+		return fiber.NewError(fiber.StatusUnauthorized, "User not found in token")
+	}
+	body.UserID = u.ID.String()
 	if err != nil {
 		return err
 	}

@@ -8,6 +8,6 @@ type CreateUserSearchQueryRequest struct {
 	Categories       string `json:"categories" example:"hiburan"`
 	PublishLocations string `json:"publish_locations" example:"jakarta"`
 	MediaIDs         []int  `json:"media_ids" validate:"omitempty,dive,number" example:"1,2,3"`
-	UserID           string `json:"user_id" validate:"required,uuid" example:"550e8400-e29b-41d4-a716-446655440000"`
+	UserID           string `json:"user_id" validate:"required,uuid" example:"550e8400-e29b-41d4-a716-446655440000" swaggerignore:"true"`
 	TypeAtributes    string `json:"type_attributes" example:"{\"key\":\"value\"}"`
 }
