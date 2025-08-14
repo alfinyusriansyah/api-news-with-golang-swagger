@@ -594,6 +594,9 @@ definitions:
       categories:
         example: hiburan
         type: string
+      end_date:
+        example: "2023-12-31"
+        type: string
       keyword:
         example: berita
         type: string
@@ -613,6 +616,9 @@ definitions:
         type: string
       publish_locations:
         example: jakarta
+        type: string
+      start_date:
+        example: "2023-01-01"
         type: string
       type_attributes:
         example: '{"key":"value"}'
@@ -926,6 +932,31 @@ paths:
       summary: Health Check
       tags:
       - Health
+  /media:
+    get:
+      parameters:
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Common'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Common'
+      summary: Get paginated media list
+      tags:
+      - Media
   /news:
     get:
       parameters:
@@ -1034,6 +1065,8 @@ paths:
           description: Created
           schema:
             $ref: '#/definitions/response.Common'
+      security:
+      - BearerAuth: []
       summary: Create a new user search query
       tags:
       - UserSearchQueries
@@ -1099,6 +1132,8 @@ paths:
     post:
       consumes:
       - application/json
+      description: This endpoint allows users to preview news data based on search
+        query parameters without saving it
       parameters:
       - description: Search query parameters
         in: body
@@ -1113,6 +1148,8 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.Common'
+      security:
+      - BearerAuth: []
       summary: Preview news data based on search query (without saving)
       tags:
       - UserSearchQueries

@@ -26,6 +26,7 @@ func Routes(app *fiber.App, db *gorm.DB) {
 	UserRoutes(v1, userService, tokenService)
 	NewsRoutes(v1, service.NewNewsService(db))
 	UserSearchQueriesRoutes(v1, userService, userSearchQueriesService)
+	MediaRoutes(v1, userService, service.NewMediaService(db))
 
 	// TODO: add another routes here...
 

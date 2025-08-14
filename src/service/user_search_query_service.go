@@ -77,6 +77,11 @@ func (s *userSearchQueriesService) Preview(c *fiber.Ctx, req *validation.CreateU
 		db = db.Where("media_id IN ?", req.MediaIDs)
 	}
 
+	// Filter berdasarkan kategori
+	if req.Categories != "" {
+		db = db.Where("category ILIKE ?", "%"+req.Categories+"%")
+	}
+
 	// Hitung total
 	if err := db.Count(&total).Error; err != nil {
 		return nil, 0, 0, 0, fiber.NewError(fiber.StatusInternalServerError, "Failed to count news data")
@@ -133,7 +138,7 @@ func (s *userSearchQueriesService) Create(c *fiber.Ctx, req *validation.CreateUs
 		PublishLocation: req.PublishLocations,
 		MediaIDs:        model.IntArray(req.MediaIDs),
 		UserID:          userID,
-		TypeAttributes:  req.TypeAtributes,
+		TypeAttributes:  req.TypeAttributes,
 	}
 
 	result := s.DB.WithContext(c.Context()).Create(query)

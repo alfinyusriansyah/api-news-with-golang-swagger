@@ -72,6 +72,7 @@ func (ctl *UserSearchQueriesController) GetByID(c *fiber.Ctx) error {
 // Create godoc
 // @Summary Create a new user search query
 // @Tags UserSearchQueries
+// @Security BearerAuth
 // @Accept json
 // @Produce json
 // @Param data body model.UserSearchQuery true "User Search Query"
@@ -104,31 +105,39 @@ func (ctl *UserSearchQueriesController) Create(c *fiber.Ctx) error {
 // Preview godoc
 // @Summary Preview news data based on search query (without saving)
 // @Tags UserSearchQueries
+// @Security BearerAuth
+// @Description This endpoint allows users to preview news data based on search query parameters without saving it
 // @Accept json
 // @Produce json
-// @Param data body validation.CreateUserSearchQueryRequest true "Search query parameters" example({"media_ids":[1,2,3]})
+// @Param data body validation.CreateUserSearchQueryRequest true "Search query parameters" example({"media_ids":[1,2,3], "type_attributes":"Title only"})
 // @Success 200 {object} response.Common
 // @Router /user-search-queries/preview [post]
 func (ctl *UserSearchQueriesController) Preview(c *fiber.Ctx) error {
+	// Parse request body
 	var body validation.CreateUserSearchQueryRequest
 	if err := c.BodyParser(&body); err != nil {
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid request body")
 	}
 
-	news, total, page, limit, err := ctl.Service.Preview(c, &body)
+	// Ambil user dari token (sudah divalidasi di middleware)
 	u, ok := c.Locals("user").(*model.User)
 	if !ok || u == nil {
 		return fiber.NewError(fiber.StatusUnauthorized, "User not found in token")
 	}
 	body.UserID = u.ID.String()
+
+	// Panggil service
+	news, total, page, limit, err := ctl.Service.Preview(c, &body)
 	if err != nil {
 		return err
 	}
 
+	// Kalau tidak ada data
 	if len(news) == 0 {
 		return fiber.NewError(fiber.StatusNotFound, "No news found")
 	}
 
+	// Return response
 	return c.Status(fiber.StatusOK).JSON(response.SuccessWithPaginate[model.NewsWithMedia]{
 		Code:         fiber.StatusOK,
 		Status:       "success",

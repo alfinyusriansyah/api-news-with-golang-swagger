@@ -372,6 +372,45 @@ const docTemplate = `{
                 }
             }
         },
+        "/media": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Media"
+                ],
+                "summary": "Get paginated media list",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Items per page",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.Common"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/response.Common"
+                        }
+                    }
+                }
+            }
+        },
         "/news": {
             "get": {
                 "produces": [
@@ -512,6 +551,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "consumes": [
                     "application/json"
                 ],
@@ -545,6 +589,12 @@ const docTemplate = `{
         },
         "/user-search-queries/preview": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "This endpoint allows users to preview news data based on search query parameters without saving it",
                 "consumes": [
                     "application/json"
                 ],
@@ -1806,6 +1856,10 @@ const docTemplate = `{
                     "type": "string",
                     "example": "hiburan"
                 },
+                "end_date": {
+                    "type": "string",
+                    "example": "2023-12-31"
+                },
                 "keyword": {
                     "type": "string",
                     "example": "berita"
@@ -1832,6 +1886,10 @@ const docTemplate = `{
                 "publish_locations": {
                     "type": "string",
                     "example": "jakarta"
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2023-01-01"
                 },
                 "type_attributes": {
                     "type": "string",
