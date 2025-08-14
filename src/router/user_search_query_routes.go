@@ -20,5 +20,6 @@ func UserSearchQueriesRoutes(v1 fiber.Router, u service.UserService, s service.U
 	r.Post("/", ctrl.Create)
 	r.Put("/:id", ctrl.Update)
 	r.Delete("/:id", ctrl.Delete)
+	r.Get("/:id/preview", ctrl.PreviewByID)
 	r.Post("/preview", ctrl.Preview)
 }

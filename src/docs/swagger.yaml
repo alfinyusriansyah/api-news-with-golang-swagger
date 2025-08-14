@@ -469,9 +469,13 @@ definitions:
       content_english:
         type: string
       id:
-        type: integer
+        type: string
       image_url:
         type: string
+      interactions:
+        items:
+          $ref: '#/definitions/model.SocialMediaInteraction'
+        type: array
       journalist:
         type: string
       main_url:
@@ -503,13 +507,62 @@ definitions:
       url:
         type: string
     type: object
+  model.SocialMediaInteraction:
+    properties:
+      created_at:
+        type: string
+      facebook:
+        type: integer
+      interactions_id:
+        type: string
+      pinterest:
+        type: integer
+      reddit:
+        type: integer
+      total:
+        type: integer
+      tumblr:
+        type: integer
+      user_search_results_id:
+        type: string
+      vk:
+        type: integer
+    type: object
+  model.UserSearchQueriesTemplate:
+    properties:
+      color:
+        description: Warna label template
+        type: string
+      created_at:
+        type: string
+      description:
+        description: Deskripsi template
+        type: string
+      id:
+        description: ID unik template
+        type: string
+      owner_id:
+        description: ID pemilik template
+        type: string
+      queries:
+        description: Daftar query yang menggunakan template ini
+        items:
+          $ref: '#/definitions/model.UserSearchQuery'
+        type: array
+      template_name:
+        description: Nama template
+        type: string
+      updated_at:
+        type: string
+    type: object
   model.UserSearchQuery:
     properties:
       categories:
         type: string
-      created_at:
+      color:
+        description: ✅ warna untuk query
         type: string
-      deleted_at:
+      created_at:
         type: string
       end_date:
         type: string
@@ -529,6 +582,13 @@ definitions:
         type: string
       publish_locations:
         type: string
+      status:
+        description: baru
+        type: string
+      template:
+        $ref: '#/definitions/model.UserSearchQueriesTemplate'
+      template_id:
+        type: string
       type_attributes:
         type: string
     type: object
@@ -536,6 +596,19 @@ definitions:
     properties:
       code:
         type: integer
+      message:
+        type: string
+      status:
+        type: string
+    type: object
+  response.SuccessWithData-array_model_UserSearchQueriesTemplate:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/model.UserSearchQueriesTemplate'
+        type: array
       message:
         type: string
       status:
@@ -573,6 +646,17 @@ definitions:
         type: integer
       data:
         $ref: '#/definitions/model.MediaList'
+      message:
+        type: string
+      status:
+        type: string
+    type: object
+  response.SuccessWithData-model_UserSearchQueriesTemplate:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/model.UserSearchQueriesTemplate'
       message:
         type: string
       status:
@@ -638,6 +722,20 @@ definitions:
     - password
     - role
     type: object
+  validation.CreateUserSearchQueriesTemplateRequest:
+    properties:
+      color:
+        type: string
+      description:
+        maxLength: 255
+        type: string
+      template_name:
+        minLength: 3
+        type: string
+    required:
+    - color
+    - template_name
+    type: object
   validation.CreateUserSearchQueryRequest:
     properties:
       categories:
@@ -669,8 +767,12 @@ definitions:
       publish_locations:
         example: jakarta
         type: string
+      template_id:
+        description: new field
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
       type_attributes:
-        example: '{"key":"value"}'
+        example: title
         type: string
     required:
     - keyword
@@ -743,6 +845,20 @@ definitions:
         maxLength: 20
         minLength: 8
         type: string
+    type: object
+  validation.UpdateUserSearchQueriesTemplateRequest:
+    properties:
+      color:
+        type: string
+      description:
+        maxLength: 255
+        type: string
+      template_name:
+        minLength: 3
+        type: string
+    required:
+    - color
+    - template_name
     type: object
 host: localhost:3000
 info:
@@ -1190,6 +1306,106 @@ paths:
       summary: Create a new user search query
       tags:
       - UserSearchQueries
+  /user-search-queries-template:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessWithData-array_model_UserSearchQueriesTemplate'
+      security:
+      - BearerAuth: []
+      summary: Get all search query templates
+      tags:
+      - UserSearchQueriesTemplate
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Template data
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/validation.CreateUserSearchQueriesTemplateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.SuccessWithData-model_UserSearchQueriesTemplate'
+      security:
+      - BearerAuth: []
+      summary: Create new search query template
+      tags:
+      - UserSearchQueriesTemplate
+  /user-search-queries-template/{id}:
+    delete:
+      parameters:
+      - description: Template UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Common'
+      security:
+      - BearerAuth: []
+      summary: Delete template
+      tags:
+      - UserSearchQueriesTemplate
+    get:
+      parameters:
+      - description: Template UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessWithData-model_UserSearchQueriesTemplate'
+      security:
+      - BearerAuth: []
+      summary: Get template by ID
+      tags:
+      - UserSearchQueriesTemplate
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Template UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Template data
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/validation.UpdateUserSearchQueriesTemplateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Common'
+      security:
+      - BearerAuth: []
+      summary: Update template
+      tags:
+      - UserSearchQueriesTemplate
   /user-search-queries/{id}:
     delete:
       parameters:
@@ -1252,6 +1468,36 @@ paths:
       security:
       - BearerAuth: []
       summary: Update a user search query
+      tags:
+      - UserSearchQueries
+  /user-search-queries/{id}/preview:
+    get:
+      parameters:
+      - description: Search Query UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessWithPaginate-model_NewsWithMedia'
+      security:
+      - BearerAuth: []
+      summary: Preview news data by existing search query ID
       tags:
       - UserSearchQueries
   /user-search-queries/preview:

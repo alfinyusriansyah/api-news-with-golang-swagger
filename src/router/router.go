@@ -18,6 +18,7 @@ func Routes(app *fiber.App, db *gorm.DB) {
 	tokenService := service.NewTokenService(db, validate, userService)
 	authService := service.NewAuthService(db, validate, userService, tokenService)
 	userSearchQueriesService := service.NewUserSearchQueriesService(db, validate)
+	userSearchQueriesTemplateService := service.NewUserSearchQueriesTemplateService(db, validate) // <-- tambah ini
 
 	v1 := app.Group("/v1")
 
@@ -27,6 +28,7 @@ func Routes(app *fiber.App, db *gorm.DB) {
 	NewsRoutes(v1, service.NewNewsService(db))
 	UserSearchQueriesRoutes(v1, userService, userSearchQueriesService)
 	MediaRoutes(v1, userService, service.NewMediaService(db))
+	UserSearchQueriesTemplateRoutes(v1, userService, userSearchQueriesTemplateService) // <-- dan ini
 
 	// TODO: add another routes here...
 

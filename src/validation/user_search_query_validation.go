@@ -7,13 +7,14 @@ type CreateUserSearchQueryRequest struct {
 	Name             string     `json:"name" validate:"required" example:"search name"`
 	Keyword          string     `json:"keyword" validate:"required" example:"berita"`
 	Languages        string     `json:"languages" example:"indonesia"`
-	Categories       string     `json:"categories" example:"hiburan"`
+	Categories       string     `json:"categories" example:""`
 	PublishLocations string     `json:"publish_locations" example:"jakarta"`
-	MediaIDs         []int      `json:"media_ids" validate:"omitempty,dive,number" example:"1,2,3"`
+	MediaIDs         []int      `json:"media_ids" validate:"omitempty,dive,number" example:""`
 	UserID           string     `json:"user_id" validate:"required,uuid" example:"550e8400-e29b-41d4-a716-446655440000" swaggerignore:"true"`
-	TypeAttributes   string     `json:"type_attributes" example:"{\"key\":\"value\"}"`
+	TemplateID       string     `json:"template_id" validate:"omitempty,uuid" example:"550e8400-e29b-41d4-a716-446655440000"` // new field
+	TypeAttributes   string     `json:"type_attributes" example:"title"`
 	FromDate         *time.Time `json:"from_date" example:"2025-01-01T00:00:00Z"`
-	EndDate          *time.Time `json:"end_date" example:"2025-01-31T23:59:59Z"`
+	EndDate          *time.Time `json:"end_date" example:"2025-12-12T23:59:59Z"`
 }
 
 type NewsPreviewDTO struct {

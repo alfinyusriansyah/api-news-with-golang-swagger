@@ -11,7 +11,7 @@ import (
 func LimiterConfig() fiber.Handler {
 	return limiter.New(limiter.Config{
 		Max:        20,
-		Expiration: 15 * time.Minute,
+		Expiration: 3600 * time.Minute,
 		LimitReached: func(c *fiber.Ctx) error {
 			return c.Status(fiber.StatusTooManyRequests).
 				JSON(response.Common{

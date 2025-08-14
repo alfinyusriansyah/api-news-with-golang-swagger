@@ -3,11 +3,14 @@ package main
 import (
 	"app/src/config"
 	"app/src/database"
+	"app/src/jobs"
 	"app/src/middleware"
 	"app/src/router"
+	"app/src/service"
 	"app/src/utils"
 	"context"
 	"fmt"
+	"github.com/go-playground/validator/v10"
 	"os"
 	"os/signal"
 	"syscall"
@@ -37,6 +40,10 @@ func main() {
 	db := setupDatabase()
 	defer closeDatabase(db)
 	setupRoutes(app, db)
+	// Start cron refresher setelah route & service siap
+	v := validator.New()
+	userSearchQueriesService := service.NewUserSearchQueriesService(db, v)
+	jobs.StartQueryRefresher(userSearchQueriesService, utils.Log)
 
 	address := fmt.Sprintf("%s:%d", config.AppHost, config.AppPort)
 

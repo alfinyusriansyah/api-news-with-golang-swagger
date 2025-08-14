@@ -8,6 +8,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 	"math"
+	"strconv"
 )
 
 type UserSearchQueriesController struct {
@@ -187,5 +188,45 @@ func (ctl *UserSearchQueriesController) Delete(c *fiber.Ctx) error {
 		Code:    fiber.StatusOK,
 		Status:  "success",
 		Message: "Data deleted successfully",
+	})
+}
+
+// PreviewByID godoc
+// @Summary Preview news data by existing search query ID
+// @Tags UserSearchQueries
+// @Security BearerAuth
+// @Produce json
+// @Param id path string true "Search Query UUID"
+// @Param page query int false "Page number" default(1)
+// @Param limit query int false "Items per page" default(10)
+// @Success 200 {object} response.SuccessWithPaginate[model.NewsWithMedia]
+// @Router /user-search-queries/{id}/preview [get]
+func (ctl *UserSearchQueriesController) PreviewByID(c *fiber.Ctx) error {
+	id, err := uuid.Parse(c.Params("id"))
+	if err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, "Invalid UUID format")
+	}
+
+	page, _ := strconv.Atoi(c.Query("page", "1"))
+	limit, _ := strconv.Atoi(c.Query("limit", "10"))
+
+	news, total, page, limit, err := ctl.Service.PreviewByID(c, id, page, limit)
+	if err != nil {
+		return err
+	}
+
+	if len(news) == 0 {
+		return fiber.NewError(fiber.StatusNotFound, "No news found")
+	}
+
+	return c.Status(fiber.StatusOK).JSON(response.SuccessWithPaginate[model.NewsWithMedia]{
+		Code:         fiber.StatusOK,
+		Status:       "success",
+		Message:      "Preview news successfully",
+		Results:      news,
+		Page:         page,
+		Limit:        limit,
+		TotalPages:   int64(math.Ceil(float64(total) / float64(limit))),
+		TotalResults: total,
 	})
 }
