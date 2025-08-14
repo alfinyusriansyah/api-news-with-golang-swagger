@@ -511,6 +511,10 @@ definitions:
         type: string
       deleted_at:
         type: string
+      end_date:
+        type: string
+      from_date:
+        type: string
       id:
         type: string
       keyword:
@@ -561,6 +565,27 @@ definitions:
       status:
         type: string
     type: object
+  response.SuccessWithPaginate-model_NewsWithMedia:
+    properties:
+      code:
+        type: integer
+      limit:
+        type: integer
+      message:
+        type: string
+      page:
+        type: integer
+      results:
+        items:
+          $ref: '#/definitions/model.NewsWithMedia'
+        type: array
+      status:
+        type: string
+      total_pages:
+        type: integer
+      total_results:
+        type: integer
+    type: object
   validation.CreateUser:
     properties:
       email:
@@ -595,7 +620,10 @@ definitions:
         example: hiburan
         type: string
       end_date:
-        example: "2023-12-31"
+        example: "2025-01-31T23:59:59Z"
+        type: string
+      from_date:
+        example: "2025-01-01T00:00:00Z"
         type: string
       keyword:
         example: berita
@@ -616,9 +644,6 @@ definitions:
         type: string
       publish_locations:
         example: jakarta
-        type: string
-      start_date:
-        example: "2023-01-01"
         type: string
       type_attributes:
         example: '{"key":"value"}'
@@ -1038,6 +1063,15 @@ paths:
       - News
   /user-search-queries:
     get:
+      parameters:
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: limit
+        type: integer
       produces:
       - application/json
       responses:
@@ -1045,6 +1079,8 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.SuccessWithData-array_model_UserSearchQuery'
+      security:
+      - BearerAuth: []
       summary: Get all user search queries
       tags:
       - UserSearchQueries
@@ -1057,14 +1093,14 @@ paths:
         name: data
         required: true
         schema:
-          $ref: '#/definitions/model.UserSearchQuery'
+          $ref: '#/definitions/validation.CreateUserSearchQueryRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/response.Common'
+            $ref: '#/definitions/response.SuccessWithData-model_UserSearchQuery'
       security:
       - BearerAuth: []
       summary: Create a new user search query
@@ -1073,26 +1109,28 @@ paths:
   /user-search-queries/{id}:
     delete:
       parameters:
-      - description: Query ID
+      - description: Query UUID
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       responses:
         "200":
           description: OK
           schema:
             $ref: '#/definitions/response.Common'
+      security:
+      - BearerAuth: []
       summary: Delete a user search query
       tags:
       - UserSearchQueries
     get:
       parameters:
-      - description: Query ID
+      - description: Query UUID
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       produces:
       - application/json
       responses:
@@ -1100,6 +1138,8 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.SuccessWithData-model_UserSearchQuery'
+      security:
+      - BearerAuth: []
       summary: Get user search query by ID
       tags:
       - UserSearchQueries
@@ -1107,11 +1147,11 @@ paths:
       consumes:
       - application/json
       parameters:
-      - description: Query ID
+      - description: Query UUID
         in: path
         name: id
         required: true
-        type: integer
+        type: string
       - description: User Search Query
         in: body
         name: data
@@ -1125,6 +1165,8 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.Common'
+      security:
+      - BearerAuth: []
       summary: Update a user search query
       tags:
       - UserSearchQueries
@@ -1132,8 +1174,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: This endpoint allows users to preview news data based on search
-        query parameters without saving it
+      description: This endpoint previews news data without saving it to the database
       parameters:
       - description: Search query parameters
         in: body
@@ -1147,7 +1188,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/response.Common'
+            $ref: '#/definitions/response.SuccessWithPaginate-model_NewsWithMedia'
       security:
       - BearerAuth: []
       summary: Preview news data based on search query (without saving)

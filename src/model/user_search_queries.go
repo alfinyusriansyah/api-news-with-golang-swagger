@@ -43,6 +43,8 @@ type UserSearchQuery struct {
 	DeletedAt       *time.Time `gorm:"column:deleted_at" json:"deleted_at"`
 	UserID          uuid.UUID  `gorm:"column:user_id" json:"user_id" swaggerignore:"true"`
 	TypeAttributes  string     `gorm:"column:type_attributes" json:"type_attributes"`
+	FromDate        *time.Time `gorm:"column:from_date" json:"from_date"`
+	EndDate         *time.Time `gorm:"column:end_date" json:"end_date"`
 }
 
 func (userSearchQuery *UserSearchQuery) BeforeCreate(_ *gorm.DB) error {

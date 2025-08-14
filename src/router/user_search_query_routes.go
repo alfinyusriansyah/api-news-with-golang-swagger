@@ -12,7 +12,7 @@ func UserSearchQueriesRoutes(v1 fiber.Router, u service.UserService, s service.U
 	ctrl := controller.NewUserSearchQueriesController(s)
 
 	r := v1.Group("/user-search-queries")
-	r.Use(m.Auth(u, "manageUserSearchQueries")) // sekarang u sudah ada
+	r.Use(m.Auth(u, "manageUserSearchQueries"))
 
 	r.Get("/", ctrl.GetAll)
 	r.Get("", ctrl.GetAll)

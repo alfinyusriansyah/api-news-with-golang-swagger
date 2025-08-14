@@ -4,20 +4,22 @@ import (
 	"app/src/model"
 	"app/src/utils"
 	"app/src/validation"
-
+	"errors"
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
+	"strconv"
+	"strings"
 )
 
 type UserSearchQueriesService interface {
 	GetAll(c *fiber.Ctx, q *validation.QueryNews) ([]model.UserSearchQuery, error)
-	GetByID(c *fiber.Ctx, id int) (*model.UserSearchQuery, error)
+	GetByID(c *fiber.Ctx, id uuid.UUID) (*model.UserSearchQuery, error)
 	Create(c *fiber.Ctx, req *validation.CreateUserSearchQueryRequest) (*model.UserSearchQuery, error)
-	Update(c *fiber.Ctx, id int, data *model.UserSearchQuery) error
-	Delete(c *fiber.Ctx, id int) error
+	Update(c *fiber.Ctx, id uuid.UUID, data *model.UserSearchQuery) error
+	Delete(c *fiber.Ctx, id uuid.UUID) error
 	Preview(c *fiber.Ctx, req *validation.CreateUserSearchQueryRequest) ([]model.NewsWithMedia, int64, int, int, error)
 }
 
@@ -35,18 +37,23 @@ func NewUserSearchQueriesService(db *gorm.DB, validate *validator.Validate) User
 	}
 }
 
+// GetAll - list semua query user
 func (s *userSearchQueriesService) GetAll(c *fiber.Ctx, q *validation.QueryNews) ([]model.UserSearchQuery, error) {
 	var queries []model.UserSearchQuery
 
 	if err := s.Validate.Struct(q); err != nil {
-		return nil, err
+		return nil, fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
 	offset := (q.Page - 1) * q.Limit
-	db := s.DB.WithContext(c.Context()).Order("created_at desc").Offset(offset).Limit(q.Limit)
+	db := s.DB.WithContext(c.Context()).
+		Order("created_at desc").
+		Offset(offset).
+		Limit(q.Limit)
 
 	if q.Search != "" {
-		db = db.Where("name ILIKE ? OR keyword ILIKE ?", "%"+q.Search+"%", "%"+q.Search+"%")
+		searchPattern := "%" + q.Search + "%"
+		db = db.Where("name ILIKE ? OR keyword ILIKE ?", searchPattern, searchPattern)
 	}
 
 	if err := db.Find(&queries).Error; err != nil {
@@ -57,71 +64,99 @@ func (s *userSearchQueriesService) GetAll(c *fiber.Ctx, q *validation.QueryNews)
 	return queries, nil
 }
 
+// Preview - preview hasil pencarian tanpa simpan
 func (s *userSearchQueriesService) Preview(c *fiber.Ctx, req *validation.CreateUserSearchQueryRequest) ([]model.NewsWithMedia, int64, int, int, error) {
 	var news []model.NewsWithMedia
 	var total int64
 
-	// Hardcode pagination
-	page := 1
-	limit := 10
-
-	// Validasi body request
+	// Validasi body
 	if err := s.Validate.Struct(req); err != nil {
 		return nil, 0, 0, 0, fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
-	db := s.DB.Model(&model.TemporaryNewsData{}).Preload("Media")
+	// Ambil pagination dari query param
+	page, _ := strconv.Atoi(c.Query("page", "1"))
+	limit, _ := strconv.Atoi(c.Query("limit", "10"))
+	if page <= 0 {
+		page = 1
+	}
+	if limit <= 0 {
+		limit = 10
+	}
+	offset := (page - 1) * limit
 
-	// Filter berdasarkan Media IDs (array)
+	// Default type_attributes
+	typeAttr := strings.ToLower(strings.TrimSpace(req.TypeAttributes))
+	if typeAttr == "" {
+		typeAttr = "title"
+	}
+
+	db := s.DB.WithContext(c.Context()).
+		Model(&model.TemporaryNewsData{}).
+		Preload("Media")
+
+	// Filter media_ids (opsional)
 	if len(req.MediaIDs) > 0 {
 		db = db.Where("media_id IN ?", req.MediaIDs)
 	}
 
-	// Filter berdasarkan kategori
+	// Filter category (opsional)
 	if req.Categories != "" {
 		db = db.Where("category ILIKE ?", "%"+req.Categories+"%")
 	}
 
-	// Hitung total
+	// Filter keyword (opsional)
+	if req.Keyword != "" {
+		likePattern := "%" + req.Keyword + "%"
+		switch typeAttr {
+		case "title":
+			db = db.Where("title ILIKE ?", likePattern)
+		case "title summary":
+			db = db.Where("(title ILIKE ? OR summary ILIKE ?)", likePattern, likePattern)
+		case "full article":
+			db = db.Where("(title ILIKE ? OR summary ILIKE ? OR content ILIKE ?)", likePattern, likePattern, likePattern)
+		default:
+			db = db.Where("title ILIKE ?", likePattern)
+		}
+	}
+
+	// Filter tanggal (opsional)
+	if !req.FromDate.IsZero() && !req.EndDate.IsZero() {
+		db = db.Where("published_at BETWEEN ? AND ?", req.FromDate, req.EndDate)
+	} else if !req.FromDate.IsZero() {
+		db = db.Where("published_at >= ?", req.FromDate)
+	} else if !req.EndDate.IsZero() {
+		db = db.Where("published_at <= ?", req.EndDate)
+	}
+
+	// Hitung total data
 	if err := db.Count(&total).Error; err != nil {
 		return nil, 0, 0, 0, fiber.NewError(fiber.StatusInternalServerError, "Failed to count news data")
 	}
 
-	// Pagination hardcode
-	offset := (page - 1) * limit
-	if err := db.Order("published_at DESC").Limit(limit).Offset(offset).Find(&news).Error; err != nil {
+	// Ambil data dengan pagination
+	if err := db.Order("published_at DESC").
+		Offset(offset).
+		Limit(limit).
+		Find(&news).Error; err != nil {
 		return nil, 0, 0, 0, fiber.NewError(fiber.StatusInternalServerError, "Failed to fetch news data")
 	}
 
 	return news, total, page, limit, nil
 }
 
-func (s *userSearchQueriesService) GetByID(c *fiber.Ctx, id int) (*model.UserSearchQuery, error) {
-	var query model.UserSearchQuery
-	if err := s.DB.First(&query, id).Error; err != nil {
-		if err == gorm.ErrRecordNotFound {
-			return nil, fiber.NewError(fiber.StatusNotFound, "Data not found")
-		}
-		return nil, fiber.NewError(fiber.StatusInternalServerError, "Failed to fetch data")
-	}
-	return &query, nil
-}
-
+// Create - simpan query pencarian user
 func (s *userSearchQueriesService) Create(c *fiber.Ctx, req *validation.CreateUserSearchQueryRequest) (*model.UserSearchQuery, error) {
 	if err := s.Validate.Struct(req); err != nil {
-		return nil, err
+		return nil, fiber.NewError(fiber.StatusBadRequest, err.Error())
 	}
 
 	userID, err := uuid.Parse(req.UserID)
-	if err != nil {
+	if err != nil || userID == uuid.Nil {
 		return nil, fiber.NewError(fiber.StatusBadRequest, "Invalid user_id format")
 	}
 
-	if userID == uuid.Nil {
-		return nil, fiber.NewError(fiber.StatusBadRequest, "User ID cannot be empty")
-	}
-
-	// not found user
+	// Cek user
 	var user model.User
 	if err := s.DB.First(&user, "id = ?", userID).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
@@ -137,27 +172,46 @@ func (s *userSearchQueriesService) Create(c *fiber.Ctx, req *validation.CreateUs
 		Categories:      req.Categories,
 		PublishLocation: req.PublishLocations,
 		MediaIDs:        model.IntArray(req.MediaIDs),
+		FromDate:        req.FromDate,
+		EndDate:         req.EndDate,
 		UserID:          userID,
 		TypeAttributes:  req.TypeAttributes,
 	}
 
-	result := s.DB.WithContext(c.Context()).Create(query)
-	if result.Error != nil {
+	if err := s.DB.WithContext(c.Context()).Create(query).Error; err != nil {
 		return nil, fiber.NewError(fiber.StatusInternalServerError, "Failed to create search query")
 	}
 
 	return query, nil
 }
 
-func (s *userSearchQueriesService) Update(c *fiber.Ctx, id int, data *model.UserSearchQuery) error {
+// GetByID - ambil query berdasarkan UUID
+func (s *userSearchQueriesService) GetByID(c *fiber.Ctx, id uuid.UUID) (*model.UserSearchQuery, error) {
+	var query model.UserSearchQuery
+
+	if err := s.DB.WithContext(c.Context()).
+		First(&query, "id = ?", id).Error; err != nil {
+
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fiber.NewError(fiber.StatusNotFound, "Data not found")
+		}
+		return nil, fiber.NewError(fiber.StatusInternalServerError, "Failed to fetch data")
+	}
+
+	return &query, nil
+}
+
+// Update - update query berdasarkan UUID
+func (s *userSearchQueriesService) Update(c *fiber.Ctx, id uuid.UUID, data *model.UserSearchQuery) error {
 	if err := s.DB.Model(&model.UserSearchQuery{}).Where("id = ?", id).Updates(data).Error; err != nil {
 		return fiber.NewError(fiber.StatusInternalServerError, "Failed to update data")
 	}
 	return nil
 }
 
-func (s *userSearchQueriesService) Delete(c *fiber.Ctx, id int) error {
-	if err := s.DB.Delete(&model.UserSearchQuery{}, id).Error; err != nil {
+// Delete - hapus query berdasarkan UUID
+func (s *userSearchQueriesService) Delete(c *fiber.Ctx, id uuid.UUID) error {
+	if err := s.DB.Delete(&model.UserSearchQuery{}, "id = ?", id).Error; err != nil {
 		return fiber.NewError(fiber.StatusInternalServerError, "Failed to delete data")
 	}
 	return nil

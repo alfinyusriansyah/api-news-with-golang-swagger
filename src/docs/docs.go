@@ -534,6 +534,11 @@ const docTemplate = `{
         },
         "/user-search-queries": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -541,6 +546,20 @@ const docTemplate = `{
                     "UserSearchQueries"
                 ],
                 "summary": "Get all user search queries",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Items per page",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -573,7 +592,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/model.UserSearchQuery"
+                            "$ref": "#/definitions/validation.CreateUserSearchQueryRequest"
                         }
                     }
                 ],
@@ -581,7 +600,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/response.Common"
+                            "$ref": "#/definitions/response.SuccessWithData-model_UserSearchQuery"
                         }
                     }
                 }
@@ -594,7 +613,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "This endpoint allows users to preview news data based on search query parameters without saving it",
+                "description": "This endpoint previews news data without saving it to the database",
                 "consumes": [
                     "application/json"
                 ],
@@ -620,7 +639,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/response.Common"
+                            "$ref": "#/definitions/response.SuccessWithPaginate-model_NewsWithMedia"
                         }
                     }
                 }
@@ -628,6 +647,11 @@ const docTemplate = `{
         },
         "/user-search-queries/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -637,8 +661,8 @@ const docTemplate = `{
                 "summary": "Get user search query by ID",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "Query ID",
+                        "type": "string",
+                        "description": "Query UUID",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -654,6 +678,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "consumes": [
                     "application/json"
                 ],
@@ -666,8 +695,8 @@ const docTemplate = `{
                 "summary": "Update a user search query",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "Query ID",
+                        "type": "string",
+                        "description": "Query UUID",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -692,14 +721,19 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "tags": [
                     "UserSearchQueries"
                 ],
                 "summary": "Delete a user search query",
                 "parameters": [
                     {
-                        "type": "integer",
-                        "description": "Query ID",
+                        "type": "string",
+                        "description": "Query UUID",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -1732,6 +1766,12 @@ const docTemplate = `{
                 "deleted_at": {
                     "type": "string"
                 },
+                "end_date": {
+                    "type": "string"
+                },
+                "from_date": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -1809,6 +1849,38 @@ const docTemplate = `{
                 }
             }
         },
+        "response.SuccessWithPaginate-model_NewsWithMedia": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer"
+                },
+                "limit": {
+                    "type": "integer"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "results": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.NewsWithMedia"
+                    }
+                },
+                "status": {
+                    "type": "string"
+                },
+                "total_pages": {
+                    "type": "integer"
+                },
+                "total_results": {
+                    "type": "integer"
+                }
+            }
+        },
         "validation.CreateUser": {
             "type": "object",
             "required": [
@@ -1858,7 +1930,11 @@ const docTemplate = `{
                 },
                 "end_date": {
                     "type": "string",
-                    "example": "2023-12-31"
+                    "example": "2025-01-31T23:59:59Z"
+                },
+                "from_date": {
+                    "type": "string",
+                    "example": "2025-01-01T00:00:00Z"
                 },
                 "keyword": {
                     "type": "string",
@@ -1886,10 +1962,6 @@ const docTemplate = `{
                 "publish_locations": {
                     "type": "string",
                     "example": "jakarta"
-                },
-                "start_date": {
-                    "type": "string",
-                    "example": "2023-01-01"
                 },
                 "type_attributes": {
                     "type": "string",

@@ -24,3 +24,7 @@ type TemporaryNewsData struct {
 	SpokePerson    string    `gorm:"column:spoke_person" json:"spoke_person"`
 	MediaID        int       `gorm:"column:media_id" json:"media_id"`
 }
+
+func (TemporaryNewsData) TableName() string {
+	return "news_data"
+}
