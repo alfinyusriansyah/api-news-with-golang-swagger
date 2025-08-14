@@ -5,13 +5,15 @@ import (
 	"app/src/utils"
 	"app/src/validation"
 	"errors"
+
+	"strconv"
+	"strings"
+
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
-	"strconv"
-	"strings"
 )
 
 type UserSearchQueriesService interface {
@@ -129,7 +131,7 @@ func (s *userSearchQueriesService) Preview(c *fiber.Ctx, req *validation.CreateU
 		db = db.Where("published_at <= ?", req.EndDate)
 	}
 
-	// Hitung total data
+	// Hitung total
 	if err := db.Count(&total).Error; err != nil {
 		return nil, 0, 0, 0, fiber.NewError(fiber.StatusInternalServerError, "Failed to count news data")
 	}

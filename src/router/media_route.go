@@ -15,4 +15,6 @@ func MediaRoutes(v1 fiber.Router, u service.UserService, mediaService service.Me
 
 	r.Get("/", ctrl.GetListMedia)
 	r.Get("", ctrl.GetListMedia) // optional kalau mau support tanpa slash
+	r.Get("/:id", ctrl.GetMediaByID)
+	r.Get("/categories/:media_id", ctrl.GetCategoryNewFromMedia)
 }

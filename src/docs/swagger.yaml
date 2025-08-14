@@ -554,6 +554,30 @@ definitions:
       status:
         type: string
     type: object
+  response.SuccessWithData-array_string:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          type: string
+        type: array
+      message:
+        type: string
+      status:
+        type: string
+    type: object
+  response.SuccessWithData-model_MediaList:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/model.MediaList'
+      message:
+        type: string
+      status:
+        type: string
+    type: object
   response.SuccessWithData-model_UserSearchQuery:
     properties:
       code:
@@ -980,6 +1004,66 @@ paths:
           schema:
             $ref: '#/definitions/response.Common'
       summary: Get paginated media list
+      tags:
+      - Media
+  /media/{id}:
+    get:
+      parameters:
+      - description: Media ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessWithData-model_MediaList'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Common'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Common'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Common'
+      summary: Get media by ID
+      tags:
+      - Media
+  /media/categories/{media_id}:
+    get:
+      parameters:
+      - description: Media ID
+        in: path
+        name: media_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessWithData-array_string'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Common'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Common'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Common'
+      summary: Get categories from a specific media
       tags:
       - Media
   /news:
