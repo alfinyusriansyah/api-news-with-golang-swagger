@@ -2402,7 +2402,59 @@ const docTemplate = `{
             }
         },
         "validation.CreateUserSearchQueryRequest": {
-            "type": "object"
+            "type": "object",
+            "required": [
+                "keyword",
+                "name"
+            ],
+            "properties": {
+                "categories": {
+                    "type": "string",
+                    "example": ""
+                },
+                "end_date": {
+                    "type": "string",
+                    "example": "2025-12-12T23:59:59Z"
+                },
+                "from_date": {
+                    "type": "string",
+                    "example": "2025-01-01T00:00:00Z"
+                },
+                "keyword": {
+                    "type": "string",
+                    "example": "berita"
+                },
+                "languages": {
+                    "type": "string",
+                    "example": "indonesia"
+                },
+                "media_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    },
+                    "example": [
+                        1
+                    ]
+                },
+                "name": {
+                    "type": "string",
+                    "example": "search name"
+                },
+                "publish_locations": {
+                    "type": "string",
+                    "example": "jakarta"
+                },
+                "template_id": {
+                    "description": "new field",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "type_attributes": {
+                    "type": "string",
+                    "example": "title//title summary/full article"
+                }
+            }
         },
         "validation.ForgotPassword": {
             "type": "object",

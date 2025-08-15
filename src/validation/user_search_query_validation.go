@@ -9,10 +9,10 @@ type CreateUserSearchQueryRequest struct {
 	Languages        string     `json:"languages" example:"indonesia"`
 	Categories       string     `json:"categories" example:""`
 	PublishLocations string     `json:"publish_locations" example:"jakarta"`
-	MediaIDs         []int      `json:"media_ids" validate:"omitempty,dive,number" example:""`
+	MediaIDs         []int      `json:"media_ids" validate:"omitempty,dive,number" example:"1"`
 	UserID           string     `json:"user_id" validate:"required,uuid" example:"550e8400-e29b-41d4-a716-446655440000" swaggerignore:"true"`
 	TemplateID       string     `json:"template_id" validate:"omitempty,uuid" example:"550e8400-e29b-41d4-a716-446655440000"` // new field
-	TypeAttributes   string     `json:"type_attributes" example:"title"`
+	TypeAttributes   string     `json:"type_attributes" example:"title//title summary/full article"`
 	FromDate         *time.Time `json:"from_date" example:"2025-01-01T00:00:00Z"`
 	EndDate          *time.Time `json:"end_date" example:"2025-12-12T23:59:59Z"`
 }

@@ -737,6 +737,44 @@ definitions:
     - template_name
     type: object
   validation.CreateUserSearchQueryRequest:
+    properties:
+      categories:
+        example: ""
+        type: string
+      end_date:
+        example: "2025-12-12T23:59:59Z"
+        type: string
+      from_date:
+        example: "2025-01-01T00:00:00Z"
+        type: string
+      keyword:
+        example: berita
+        type: string
+      languages:
+        example: indonesia
+        type: string
+      media_ids:
+        example:
+        - 1
+        items:
+          type: integer
+        type: array
+      name:
+        example: search name
+        type: string
+      publish_locations:
+        example: jakarta
+        type: string
+      template_id:
+        description: new field
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      type_attributes:
+        example: title//title summary/full article
+        type: string
+    required:
+    - keyword
+    - name
     type: object
   validation.ForgotPassword:
     properties:
